@@ -23,6 +23,9 @@ https://www.linkedin.com/in/mikehenniger/
 
 Revision log...
 
+V17 - Dec 31 - Bug fix in Strings::jsonStringify.  String values were not being escaped, so double quotes, backslashes
+               and line breaks were producing invalid or misread JSON.  Fixed.  Tests added.
+
 V16 - Dec 31 - Bug fix in the Times constructor.  It was not properly handling a Date instance. Fixed.  Test added.
 
 V15 - Jan 11 - Components refactor.  Add construct functions.

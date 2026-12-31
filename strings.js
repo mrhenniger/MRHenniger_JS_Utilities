@@ -504,7 +504,7 @@ class Strings {
         }
         // Handle base types:  string and number
         if (objType === 'string' || objType === 'number') {
-            this.__core = `"${obj}"`;
+            this.__core = JSON.stringify(String(obj));
             return this;
         }
         // Handle null

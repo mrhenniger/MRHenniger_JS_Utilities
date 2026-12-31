@@ -180,6 +180,16 @@
             testCompare("Test 4f2 - isJSON()", true, subject.isJSON());
             subject = new Strings('obviously not JSON');
             testCompare("Test 4f1 - isJSON()", false, subject.isJSON());
+            stimulus = {v: 'say "hi"'};
+            testCompare("Test 4g1 - jsonStringify() - double quote, exact output", '{"v":"say \\"hi\\""}', subject.jsonStringify(stimulus).str());
+            stimulus = 'say "hi"';
+            testCompare("Test 4g2 - jsonStringify() - double quote, round trip", stimulus, JSON.parse(subject.jsonStringify(stimulus).str()));
+            stimulus = 'C:\\temp';
+            testCompare("Test 4g3 - jsonStringify() - backslash, round trip", stimulus, JSON.parse(subject.jsonStringify(stimulus).str()));
+            stimulus = 'line one\nline two';
+            testCompare("Test 4g4 - jsonStringify() - line break, round trip", stimulus, JSON.parse(subject.jsonStringify(stimulus).str()));
+            stimulus = 'don\'t';
+            testCompare("Test 4g5 - jsonStringify() - apostrophe, round trip", stimulus, JSON.parse(subject.jsonStringify(stimulus).str()));
 
             testLabel('Miscellaneous');
             subject = new Strings('');
