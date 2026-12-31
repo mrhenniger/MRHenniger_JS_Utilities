@@ -22,6 +22,9 @@
             let before = Times.now();
             let after = new Times(before);
             testCompare("Test 1d - Times(Times)", before.getMilliseconds(), after.getMilliseconds());
+            const stim = new Date(2026, 12, 31);
+            subject = new Times(stim);
+            testCompare("Test 1c - Times(Date)", 'Sun Jan 31 2027', subject.str());
 
             testLabel('Gets');
             subject = new Times(123456890);

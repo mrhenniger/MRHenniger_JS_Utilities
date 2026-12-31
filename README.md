@@ -23,6 +23,8 @@ https://www.linkedin.com/in/mikehenniger/
 
 Revision log...
 
+V16 - Dec 31 - Bug fix in the Times constructor.  It was not properly handling a Date instance. Fixed.  Test added.
+
 V15 - Jan 11 - Components refactor.  Add construct functions.
 
 V14 - Jan 11 - Added addHandlers function to Components.  This allows new handlers to be added to components dynamically

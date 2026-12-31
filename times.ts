@@ -48,7 +48,8 @@ class Times implements Named {
             this.__core = ref.getCore();
         }
         else {
-            this.__core == ref;
+            // @ts-ignore - The if evaluations above ensure they only thing we can be left with is a Date instance
+            this.__core = ref;
         }
     }
 
