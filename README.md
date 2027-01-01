@@ -23,7 +23,8 @@ https://www.linkedin.com/in/mikehenniger/
 
 Revision log...
 
-V18 - Jan 1 - Bug fix in promises, accepting a native promise was not handling the rejection.
+V18 - Jan 1 - Bug fix in Promises.  When wrapping a native promise, a timeout was not triggering the catch handlers, and a
+              late result was not ignored.  Fixed.  Tests added.
 
 2027: Happy new year!!!
 
