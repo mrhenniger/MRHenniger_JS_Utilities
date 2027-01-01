@@ -148,6 +148,53 @@
             setTimeout(() => {
                 testCompare("Test 12b - allSettled", 'rejected', subject12.getState());
             }, 20);
+
+            let original13 = new Promise((resolve, reject) => {});
+            let subject13 = new Promises(original13, {timeout: 10});
+            let messageThen13 = '';
+            let messageCatch13 = '';
+            subject13.then((data) => {messageThen13 = data;}).catch((err) => {messageCatch13 = err;});
+            setTimeout(() => {
+                testCompare("Test 13a - timeout, native promise never settles", 'timed out after 10 milliseconds', messageCatch13);
+                testCompare("Test 13b - timeout, native promise never settles", '', messageThen13);
+                testCompare("Test 13c - timeout, native promise never settles", 'rejected', subject13.getState());
+            }, 50);
+
+            let original14 = new Promise((resolve, reject) => {
+                setTimeout(() => {resolve('late result');}, 50);
+            });
+            let subject14 = new Promises(original14, {timeout: 10});
+            let messageThen14 = '';
+            let messageCatch14 = '';
+            subject14.then((data) => {messageThen14 = data;}).catch((err) => {messageCatch14 = err;});
+            setTimeout(() => {
+                testCompare("Test 14a - timeout, native promise settles late", 'timed out after 10 milliseconds', messageCatch14);
+                testCompare("Test 14b - timeout, native promise settles late", '', messageThen14);
+                testCompare("Test 14c - timeout, native promise settles late", 'rejected', subject14.getState());
+            }, 100);
+
+            let original15 = new Promise((resolve, reject) => {
+                setTimeout(() => {resolve('result in time');}, 10);
+            });
+            let subject15 = new Promises(original15, {timeout: 100});
+            let messageThen15 = '';
+            let messageCatch15 = '';
+            subject15.then((data) => {messageThen15 = data;}).catch((err) => {messageCatch15 = err;});
+            setTimeout(() => {
+                testCompare("Test 15a - timeout, native promise settles in time", 'result in time', messageThen15);
+                testCompare("Test 15b - timeout, native promise settles in time", '', messageCatch15);
+                testCompare("Test 15c - timeout, native promise settles in time", 'fulfilled', subject15.getState());
+            }, 150);
+
+            let original16 = new Promise((resolve, reject) => {
+                setTimeout(() => {reject('late reject');}, 50);
+            });
+            let subject16 = new Promises(original16, {timeout: 10});
+            let countReject16 = 0;
+            subject16.setMemory('memory store', {memoryReject: (() => {countReject16++;})});
+            setTimeout(() => {
+                testCompare("Test 16 - timeout, memoryReject called once", 1, countReject16);
+            }, 100);
         }
     </script>
 </head>

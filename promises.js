@@ -37,7 +37,18 @@ class Promises {
                 0;
         // Check to see if the parameter is a native promise
         if (param !== null && typeof param === 'object' && ((_a = param === null || param === void 0 ? void 0 : param.constructor) === null || _a === void 0 ? void 0 : _a.name) === 'Promise') {
-            this.__core = param;
+            // Note:  Do not use param directly as the core.  Only the code which creates a native promise is given its
+            //        resolve and reject functions, so there is no way to settle param from here (i.e. a promise from
+            //        fetch).  When param was the core, a timeout only changed __state to 'rejected', while the then and
+            //        catch handlers, which are attached to the core, were never called.  Instead create our own promise,
+            //        so we have its resolve and reject functions, and pass along the result of param.  If the timeout
+            //        comes first, then the late result of param is ignored since a promise can only settle once.
+            //        This does not cancel the work behind param (i.e. the fetch continues in the background).
+            this.__core = new Promise((resolve, reject) => {
+                this.__acceptIt = resolve;
+                this.__rejectIt = reject;
+                param.then(resolve, reject);
+            });
             this.__state = 'pending'; // fulfilled, rejected
             this.__core.then(() => {
                 if (this.__memoryAccept) {
@@ -323,6 +334,10 @@ class Promises {
                 this.reject(`timed out after ${timeLimitMilliSeconds} milliseconds`);
                 if (this.__memoryReject) {
                     this.__memoryReject(this.__memory);
+                    // Note:  The reject above also triggers the catch handler in the constructor when a native promise
+                    //        was provided.  Clear these so the memory handler is not called a second time.
+                    this.__memoryAccept = null;
+                    this.__memoryReject = null;
                 }
             }
         }, timeLimitMilliSeconds);
