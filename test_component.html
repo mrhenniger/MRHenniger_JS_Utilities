@@ -350,6 +350,82 @@
                 window.console.error = originalError10;
             }
             testCompare("Test 10l - no component name logs the base class error", 'Components::constructor - The base class should not be instantiated', errors10.join(', '));
+
+            testLabel('one object for each component');
+            class TestOne extends Components {
+                constructor(theParent = null, params = {}, core = null) {
+                    super(theParent, params, core, 'test-one');
+                }
+                __constructParent(theParent, params) {
+                    theParent.innerHTMLAppend('<test-one></test-one>');
+                    this.__core = new Dom(theParent.getCore().lastElementChild);
+                }
+                __constructCore(core) {
+                    this.coreCalls = (this.coreCalls ?? 0) + 1;
+                    this.__core = core;
+                }
+                __constructDom() {
+                    this.__core = new Dom(this);
+                    this.__apply({txt: 'one'});
+                }
+                __setTemplate() { this.__template = new Strings('<div class="inner">{{txt}}</div>'); }
+                __setHandlers() {
+                    this.isOn = false;
+                    this.clicks = 0;
+                    this.__handlers = {click_root: () => {
+                        this.isOn = !this.isOn;
+                        this.clicks++;
+                    }};
+                }
+                getState() { return this.isOn; }
+                escapeIt(text) { return this.__escape(text); }
+            }
+            TestOne.declare('test-one');
+            class TestOneOther extends Components {
+                constructor(theParent = null, params = {}, core = null) {
+                    super(theParent, params, core, 'test-one-other');
+                }
+                __constructDom()  { this.__core = new Dom(this); }
+                __setTemplate()   { this.__template = new Strings('<div></div>'); }
+                __setHandlers()   { this.__handlers = {}; }
+            }
+            TestOneOther.declare('test-one-other');
+            scratch.innerHTMLAppend('<div class="single11"></div><div class="pair11"></div><div class="plain11"></div><test-one-other></test-one-other>');
+            let place11 = (name) => scratch.find('.' + name).first();
+
+            let object11 = new TestOne(place11('single11'));
+            let element11 = place11('single11').getCore().firstElementChild;
+            testCompare("Test 11a - new returns the element in the page", true, object11 === element11);
+            testCompare("Test 11b1 - state before the click", false, object11.getState());
+            element11.click();
+            testCompare("Test 11b2 - state after the click", true, object11.getState());
+            testCompare("Test 11c1 - attaching returns the same object", true, new TestOne(null, null, new Dom(element11)) === object11);
+            testCompare("Test 11c2 - attaching keeps the state", true, object11.getState());
+
+            let detached11 = new Dom(document.createElement('div'));
+            let detachedObject11 = new TestOne(detached11);
+            testCompare("Test 11d1 - parent not in the page, new returns the element", true, detachedObject11 === detached11.getCore().firstElementChild);
+            testCompare("Test 11d2 - parent not in the page, template is rendered", '<div class="inner">one</div>', detachedObject11.innerHTML);
+
+            let first11 = new TestOne(place11('pair11'));
+            let second11 = new TestOne(place11('pair11'));
+            testCompare("Test 11e1 - two components are different objects", true, first11 !== second11);
+            testCompare("Test 11e2 - the first is its own element", true, first11 === place11('pair11').getCore().children[0]);
+            testCompare("Test 11e3 - the second is its own element", true, second11 === place11('pair11').getCore().children[1]);
+
+            let plain11 = new TestOne(null, null, place11('plain11'));
+            testCompare("Test 11f1 - attaching to a plain div calls __constructCore", 1, plain11.coreCalls);
+            testCompare("Test 11f2 - attaching to a plain div uses that div", true, plain11.getCore().getCore() === place11('plain11').getCore());
+            let otherElement11 = document.querySelector('.theScratch test-one-other');
+            let other11 = new TestOne(null, null, new Dom(otherElement11));
+            testCompare("Test 11g1 - attaching to another class calls __constructCore", 1, other11.coreCalls);
+            testCompare("Test 11g2 - attaching to another class does not return its object", true, other11 !== otherElement11);
+
+            first11.reviseData({txt: 'revised'});
+            testCompare("Test 11h1 - reviseData changes the element in the page", 'revised', place11('pair11').getCore().children[0].querySelector('.inner').innerHTML);
+            place11('pair11').getCore().children[0].click();
+            testCompare("Test 11h2 - one click after reviseData is handled once", 1, first11.clicks);
+            testCompare("Test 11i - __escape", '&amp; &quot; &#39; &lt; &gt; &amp;amp; &lt;&lt;', object11.escapeIt('& " \' < > &amp; <<'));
         }
     </script>
 </head>

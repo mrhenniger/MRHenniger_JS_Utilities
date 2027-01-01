@@ -43,10 +43,21 @@ class Components extends HTMLElement {
         // Construction Method #1:  Creating by JS command
         if (theParent !== null) {
             this.__constructParent(theParent, params);
+            // The browser made its own object for the new element.  Return that one, so there is only one object for each
+            // component.  Otherwise the two objects do not share their state, data or handlers.
+            const element = this.__findElement(this.__core);
+            if (element !== null) {
+                return element;
+            }
         }
         // Construction Method #2:  Attaching to what is already in the dom
         //                          <input-text class='it-medium it-blue'><input value="${val}" required readonly minLen="1" maxLen="10" len="5" spellcheck="true" placeholder="stuff"/></input-text>
         else if (core !== null) {
+            // The element in the page already has its own object, so return that one
+            const element = this.__findElement(core);
+            if (element !== null) {
+                return element;
+            }
             this.__constructCore(core);
         }
         // Construction Method #3:  DOM Instantiated
@@ -54,6 +65,24 @@ class Components extends HTMLElement {
         else {
             this.__constructDom();
         }
+    }
+    /*
+     * Function:  __findElement
+     *
+     * Description:  Find the component object which the browser created for an element.
+     *
+     * @param  core  The Dom object which wraps the element.
+     *
+     * @return  Components|null  The component, or null if the element is not a component of this class.
+     */
+    __findElement(core) {
+        const element = core === null ? null : core.getCore();
+        if (!element) {
+            return null;
+        }
+        // The browser waits with creating the object when the parent is not in the page yet, so ask for it now
+        customElements.upgrade(element);
+        return element instanceof this.constructor ? element : null;
     }
     __constructParent(theParent, params) {
         window.console.error('Components::__constructParent - Must be overwritten in the specialized class');
@@ -388,6 +417,23 @@ class Components extends HTMLElement {
      */
     getCore() {
         return this.__core;
+    }
+    /*
+     * Function:  __escape
+     *
+     * Description:  Make text safe to place in HTML, including in an attribute value.
+     *
+     * @param  text  The text to be placed in the HTML.
+     *
+     * @return  string  The text with the special HTML characters replaced.
+     */
+    __escape(text) {
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
     }
     /*
      * Function:  __generateIdentifier

@@ -23,6 +23,10 @@ https://www.linkedin.com/in/mikehenniger/
 
 Revision log...
 
+V21 - Jan 1 - Components now has only one object for each component.  Creating a component from JavaScript, or attaching
+              to an existing one, returns the element in the page instead of a second object with its own state.
+            - Added the function __escape to Components, to make text safe to place in HTML.  Tests added.
+
 V20 - Jan 1 - Bug fixes in Components.  Moving a component in the page no longer deletes it, and the component name is no
               longer ignored.
             - Bug fix in Dom.  innerHTMLAppend and innerHTMLPrepend no longer rebuild the existing content.  Tests added.
