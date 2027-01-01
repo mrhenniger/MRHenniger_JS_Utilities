@@ -81,6 +81,31 @@ class Components extends HTMLElement {
         return [''];
     }
     /*
+     * Function:  declare
+     *
+     * Description:  Tell the browser which tag belongs to this class.  The browser refuses to create a component until
+     *               its tag is declared, and throws "Illegal constructor" instead.  Call this once at the end of the
+     *               file of each specialized class, so a component is ready to use as soon as its file is loaded.
+     *               Example:  CenterText.declare('center-text');
+     *
+     * @param  tag  The tag for this component.  It must be lowercase and contain a hyphen.
+     *
+     * @return  boolean  Returns true if the tag belongs to this class, and false if another class is already using it.
+     */
+    static declare(tag) {
+        const existing = customElements.get(tag);
+        if (existing === this) {
+            // Already declared, and the browser throws an error if it is done twice
+            return true;
+        }
+        if (existing) {
+            window.console.error(`Components::declare - Tag (${tag}) is already used by another class`);
+            return false;
+        }
+        customElements.define(tag, this);
+        return true;
+    }
+    /*
      * Function:  setTemplate
      *
      * Description:  Define the template.  This function must be overwritten in the specialized class.

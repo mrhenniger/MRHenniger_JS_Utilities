@@ -9,6 +9,7 @@
     <script src="strings.js"></script>
     <script src="dom.js"></script>
     <script src="domCollection.js"></script>
+    <script src="components.js"></script>
     <script src="testUtilities.js"></script>
     <script>
         function pageLoaded() {
@@ -202,6 +203,56 @@
             foundEle.eventTrigger('click'); // Will see a log
             foundEle.eventRemove('click', eventHandler);
             foundEle.eventTrigger('click'); // Will not see a log
+
+            testLabel('declare');
+            scratch.innerHTMLWipe();
+            class TestDeclare extends Components {
+                __constructParent(theParent, params) { }
+                __constructCore(core)                { }
+                __constructDom()                     { this.__core = new Dom(this); }
+                __setTemplate()                      { this.__template = new Strings('<div></div>'); }
+                __setHandlers()                      { this.__handlers = {}; }
+            }
+            let message9 = '';
+            try {
+                new TestDeclare(scratch);
+            } catch (err) {
+                message9 = err.message;
+            }
+            testCompare("Test 9a - declare - not declared yet, constructor throws", true, message9.includes('Illegal constructor'));
+            testCompare("Test 9b - declare - returns true", true, TestDeclare.declare('test-declare'));
+            testCompare("Test 9c - declare - tag belongs to the class", true, customElements.get('test-declare') === TestDeclare);
+            message9 = '';
+            try {
+                new TestDeclare(scratch);
+            } catch (err) {
+                message9 = err.message;
+            }
+            testCompare("Test 9d - declare - declared, constructor does not throw", '', message9);
+            scratch.innerHTML('<test-declare></test-declare>');
+            testCompare("Test 9e - declare - created with innerHTML", true, document.querySelector('test-declare') instanceof TestDeclare);
+            message9 = '';
+            let result9 = null;
+            try {
+                result9 = TestDeclare.declare('test-declare');
+            } catch (err) {
+                message9 = err.message;
+            }
+            testCompare("Test 9f1 - declare - second time returns true", true, result9);
+            testCompare("Test 9f2 - declare - second time does not throw", '', message9);
+            class TestDeclareOther extends Components { }
+            let errors9 = [];
+            let originalError9 = window.console.error;
+            window.console.error = (...args) => {errors9.push(args.join(' '));};
+            try {
+                result9 = TestDeclareOther.declare('test-declare');
+            } finally {
+                window.console.error = originalError9;
+            }
+            testCompare("Test 9g1 - declare - tag used by another class returns false", false, result9);
+            testCompare("Test 9g2 - declare - tag used by another class logs one error", 1, errors9.length);
+            testCompare("Test 9g3 - declare - tag used by another class, error message", 'Components::declare - Tag (test-declare) is already used by another class', errors9[0]);
+            testCompare("Test 9g4 - declare - tag still belongs to the first class", true, customElements.get('test-declare') === TestDeclare);
         }
     </script>
 </head>

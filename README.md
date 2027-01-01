@@ -23,6 +23,9 @@ https://www.linkedin.com/in/mikehenniger/
 
 Revision log...
 
+V19 - Jan 1 - Added the static function declare to Components.  Each component can now declare its own tag with the
+              browser, with one line at the end of its file (i.e. CenterText.declare('center-text');).  Tests added.
+
 V18 - Jan 1 - Bug fix in Promises.  When wrapping a native promise, a timeout was not triggering the catch handlers, and a
               late result was not ignored.  Fixed.  Tests added.
 
