@@ -23,6 +23,10 @@ https://www.linkedin.com/in/mikehenniger/
 
 Revision log...
 
+V20 - Jan 1 - Bug fixes in Components.  Moving a component in the page no longer deletes it, and the component name is no
+              longer ignored.
+            - Bug fix in Dom.  innerHTMLAppend and innerHTMLPrepend no longer rebuild the existing content.  Tests added.
+
 V19 - Jan 1 - Added the static function declare to Components.  Each component can now declare its own tag with the
               browser, with one line at the end of its file (i.e. CenterText.declare('center-text');).  Tests added.
 

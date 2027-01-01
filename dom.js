@@ -113,7 +113,8 @@ class Dom {
      */
     innerHTMLPrepend(newContent) {
         newContent = typeof newContent === 'string' ? newContent : newContent.str(); // Ensure eleID is a string
-        this.__core.innerHTML = newContent + this.__core.innerHTML;
+        // Setting innerHTML would rebuild everything already in this element, and lose its listeners and typed text
+        this.__core.insertAdjacentHTML('afterbegin', newContent);
         return this;
     }
     /*
@@ -128,7 +129,8 @@ class Dom {
      */
     innerHTMLAppend(newContent) {
         newContent = typeof newContent === 'string' ? newContent : newContent.str(); // Ensure eleID is a string
-        this.__core.innerHTML += newContent;
+        // Setting innerHTML would rebuild everything already in this element, and lose its listeners and typed text
+        this.__core.insertAdjacentHTML('beforeend', newContent);
         return this;
     }
     /*

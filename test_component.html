@@ -253,6 +253,103 @@
             testCompare("Test 9g2 - declare - tag used by another class logs one error", 1, errors9.length);
             testCompare("Test 9g3 - declare - tag used by another class, error message", 'Components::declare - Tag (test-declare) is already used by another class', errors9[0]);
             testCompare("Test 9g4 - declare - tag still belongs to the first class", true, customElements.get('test-declare') === TestDeclare);
+
+            testLabel('move, remove and destroy');
+            class TestMove extends Components {
+                constructor(theParent = null, params = {}, core = null) {
+                    super(theParent, params, core, 'test-move');
+                }
+                __constructParent(theParent, params) {
+                    theParent.innerHTMLAppend('<test-move></test-move>');
+                    this.__core = new Dom(theParent.getCore().lastElementChild);
+                }
+                __constructCore(core) { this.__core = core; }
+                __constructDom() {
+                    this.__core = new Dom(this);
+                    this.__apply({});
+                }
+                __setTemplate() { this.__template = new Strings('<div class="inner">x</div>'); }
+                __setHandlers() {
+                    this.clicks = 0;
+                    this.__handlers = {click_inner: () => {this.clicks++;}};
+                }
+            }
+            TestMove.declare('test-move');
+            let pageErrors10 = [];
+            window.addEventListener('error', (event) => {pageErrors10.push(event.message);});
+            scratch.innerHTML('<div class="from10"></div><div class="to10"></div><div class="remove10"></div><div class="js10"></div><div class="page10"></div><div class="two10"></div><div class="att10"></div>');
+            let place10 = (name) => scratch.find('.' + name).first();
+
+            place10('from10').innerHTML('<test-move></test-move>');
+            let moved10 = place10('from10').getCore().firstElementChild;
+            place10('to10').getCore().append(moved10);
+            setTimeout(() => {
+                testCompare("Test 10e - move - still in the page in the new place", true, moved10.isConnected && moved10.parentElement === place10('to10').getCore());
+                let inner10 = moved10.querySelector('.inner');
+                if (inner10) {
+                    inner10.click();
+                }
+                testCompare("Test 10f - move - one click is counted once", 1, moved10.clicks);
+            }, 20);
+
+            place10('remove10').innerHTML('<test-move></test-move>');
+            let removed10 = place10('remove10').getCore().firstElementChild;
+            let removedInner10 = removed10.querySelector('.inner');
+            removedInner10.click();
+            testCompare("Test 10g1 - remove - click is counted before the removal", 1, removed10.clicks);
+            removed10.remove();
+            setTimeout(() => {
+                removedInner10.click();
+                testCompare("Test 10g2 - remove - click is not counted after the removal", 1, removed10.clicks);
+            }, 20);
+
+            let jsObject10 = new TestMove(place10('js10'));
+            testCompare("Test 10h1 - destroy on the JS object - in the page before", 1, place10('js10').getCore().children.length);
+            jsObject10.destroy();
+            testCompare("Test 10h2 - destroy on the JS object - removed from the page", 0, place10('js10').getCore().children.length);
+
+            place10('page10').innerHTML('<test-move></test-move>');
+            let destroyed10 = place10('page10').getCore().firstElementChild;
+            let message10 = '';
+            try {
+                destroyed10.destroy();
+            } catch (err) {
+                message10 = err.message;
+            }
+            testCompare("Test 10i1 - destroy on the element - removed from the page", false, destroyed10.isConnected);
+            testCompare("Test 10i2 - destroy on the element - does not throw", '', message10);
+            setTimeout(() => {
+                testCompare("Test 10i3 - destroy on the element - no error afterwards", '', pageErrors10.join(', '));
+            }, 20);
+
+            let first10 = new TestMove(place10('two10'));
+            let firstElement10 = place10('two10').getCore().firstElementChild;
+            new TestMove(place10('two10'));
+            testCompare("Test 10j1 - two components - both are in the page", 2, place10('two10').getCore().children.length);
+            testCompare("Test 10j2 - two components - the first is the same element", true, place10('two10').getCore().firstElementChild === firstElement10);
+            testCompare("Test 10j3 - two components - getCore of the first is in the page", true, first10.getCore().getCore().isConnected);
+
+            place10('att10').innerHTML('<test-move class="mine"></test-move><test-move></test-move>');
+            testCompare("Test 10k1 - class attribute is not changed", 'mine', place10('att10').getCore().firstElementChild.getAttribute('class'));
+            testCompare("Test 10k2 - class attribute is not added", null, place10('att10').getCore().lastElementChild.getAttribute('class'));
+
+            class TestNoName extends Components {
+                __constructParent(theParent, params) { }
+                __constructCore(core)                { }
+                __constructDom()                     { }
+                __setTemplate()                      { }
+                __setHandlers()                      { }
+            }
+            TestNoName.declare('test-no-name');
+            let errors10 = [];
+            let originalError10 = window.console.error;
+            window.console.error = (...args) => {errors10.push(args.join(' '));};
+            try {
+                new TestNoName(scratch);
+            } finally {
+                window.console.error = originalError10;
+            }
+            testCompare("Test 10l - no component name logs the base class error", 'Components::constructor - The base class should not be instantiated', errors10.join(', '));
         }
     </script>
 </head>

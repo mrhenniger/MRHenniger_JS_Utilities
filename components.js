@@ -26,16 +26,15 @@ class Components extends HTMLElement {
         super();
         this.__createType = theParent === null ? 'dom' : 'js';
         this.__parent = theParent === null ? new Dom(this.parentElement) : theParent;
-        // @ts-ignore - Checking for undefined class name
-        if (typeof this.className === 'undefined') {
-            this.className = typeof newClassName === 'string' ? newClassName : newClassName.str();
-        }
+        // This can not be kept in className.  On an HTMLElement that is the class attribute of the element in the page, and
+        // it is never undefined.
+        this.__componentName = typeof newClassName === 'string' ? newClassName : newClassName.str();
         this.__template = null;
         this.__core = null;
         this.__data = {};
         this.__attributes = {};
         this.__handlers = {};
-        if (this.className === 'Components') {
+        if (this.__componentName === 'Components') {
             let errorMessage = 'Components::constructor - The base class should not be instantiated';
             window.console.error(errorMessage);
         }
@@ -69,8 +68,14 @@ class Components extends HTMLElement {
         // Called when the element is inserted into the DOM
     }
     disconnectedCallback() {
-        // Called when the element is removed from the DOM
-        this.delete();
+        // Called when the element is removed from the DOM, but also when it is moved to another place in the DOM.  A move is
+        // a removal followed right away by an insertion, so wait until the current code is done, and only clean up if the
+        // element was not put back.
+        queueMicrotask(() => {
+            if (!this.isConnected) {
+                this.delete();
+            }
+        });
     }
     attributeChangedCallback(name, oldValue, newValue) {
         // Called when an observed attribute changes
@@ -236,14 +241,14 @@ class Components extends HTMLElement {
      */
     __apply(newData = {}) {
         if (this.__parent === null) {
-            window.console.error(`Components::__apply - No parent for ${this.className}`);
+            window.console.error(`Components::__apply - No parent for ${this.__componentName}`);
             return false;
         }
         if (this.__createType === 'dom') {
             this.__core = new Dom(this);
         }
         else { // create type is js
-            this.__core = Dom.create(this.className, this.__attributes);
+            this.__core = Dom.create(this.__componentName, this.__attributes);
             this.__parent.append(this.__core);
         }
         this.removeListeners();
@@ -263,7 +268,7 @@ class Components extends HTMLElement {
     __reapplyData(newData = null) {
         var _a;
         if (((_a = this.__template) === null || _a === void 0 ? void 0 : _a.className) !== 'Strings') {
-            window.console.error(`Components::__reapplyData - Template is not an instance of Strings for ${this.className}`);
+            window.console.error(`Components::__reapplyData - Template is not an instance of Strings for ${this.__componentName}`);
             return false;
         }
         if (newData !== null) {
@@ -324,6 +329,7 @@ class Components extends HTMLElement {
         // Remove from the dom
         // @ts-ignore - The following line is constructed correctly
         this.__core.delete();
+        this.__core = null; // disconnectedCallback also ends up here, so make the second call do nothing
         return status;
     }
     /*

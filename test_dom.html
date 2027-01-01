@@ -253,6 +253,24 @@
             testCompare("Test 10a3 - componentRegister", true,  Dom.componentValid('ghi'));
             testCompare("Test 10b - componentRegister",  null,  Dom.componentFactory('does not matter', scratch, {txt: 'this should fail'}));
 
+            testLabel('innerHTMLAppend and innerHTMLPrepend keep the existing content');
+            scratch.innerHTML('<input class="typing"/>');
+            let input11 = document.querySelector('.theScratch .typing');
+            input11.value = 'typed';
+            scratch.innerHTMLAppend('<i class="end1"></i>');
+            testCompare("Test 11a1 - innerHTMLAppend - same element", true, document.querySelector('.theScratch .typing') === input11);
+            testCompare("Test 11a2 - innerHTMLAppend - typed text is kept", 'typed', document.querySelector('.theScratch .typing').value);
+            testCompare("Test 11c1 - innerHTMLAppend - new content is at the end", 'end1', scratch.getCore().lastElementChild.className);
+            scratch.innerHTMLPrepend('<i class="start1"></i>');
+            testCompare("Test 11b1 - innerHTMLPrepend - same element", true, document.querySelector('.theScratch .typing') === input11);
+            testCompare("Test 11b2 - innerHTMLPrepend - typed text is kept", 'typed', document.querySelector('.theScratch .typing').value);
+            testCompare("Test 11c2 - innerHTMLPrepend - new content is at the start", 'start1', scratch.getCore().firstElementChild.className);
+            scratch.innerHTMLAppend(new Strings('<i class="end2"></i>'));
+            testCompare("Test 11d1 - innerHTMLAppend - accepts a Strings", 'end2', scratch.getCore().lastElementChild.className);
+            scratch.innerHTMLPrepend(new Strings('<i class="start2"></i>'));
+            testCompare("Test 11d2 - innerHTMLPrepend - accepts a Strings", 'start2', scratch.getCore().firstElementChild.className);
+            scratch.innerHTMLWipe();
+
 
 
 
